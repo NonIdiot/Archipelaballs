@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<link rel=preconnect href="https://fonts.googleapis.com">
+		<link rel=preconnect href="https://fonts.gstatic.com" crossorigin>
+		<link rel=manifest href=manifest.json>
+		<link rel=icon type=image/png href=192.png>
+		<link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@200..900&display=swap" rel=stylesheet>
+		<title>Archipelaballs</title>
+		<meta name=viewport content="width=device-width, initial-scale=1.0, user-scalable=no">
+		<style>
+body {
+	--bg-outer: #333;
+	--bg-inner: #000;
+	--ball-colour: #fff;
+
+	--ap-colour-0: #eee391;
+	--ap-colour-1: #c97682;
+	--ap-colour-2: #75c275;
+	--ap-colour-3: #ca94c2;
+	--ap-colour-4: #d9a07d;
+	--ap-colour-5: #767ebd;
+
+	touch-action: none;
+	margin: 0;
+	width: 100%;
+	height: 100vh;
+	overflow: hidden;
+	background-color: var(--bg-outer);
+	color: white;
+	text-align: center;
+	font-family: "Chiron GoRound TC", sans-serif;
+	> div {
+		width: calc(var(--tile-size) * 7);
+		height: 100%;
+		margin: 0 auto;
+		position: absolute;
+		overflow: hidden;
+		top: 0;
+		bottom: 0;
+		left: 0;
+		right: 0;
+		background-color: var(--bg-inner);
+		> div {
+			width: 100%;
+			height: calc(var(--tile-size) * 11);
+			position: relative;
+		}
+	}
+}
+
+.outlined > div {
+	padding: calc(var(--tile-size) / 2) 0;
+	height: calc(var(--tile-size) * 12);
+	border-radius: calc(var(--tile-size) / 2);
+	border: 2px solid var(--ball-colour);
+	margin: auto !important;
+}
+
+.playing > div {
+	background-color: initial;
+	#login {
+		display: none;
+	}
+	#game {
+		display: block;
+	}
+}
+
+#login {
+	font-size: calc(var(--tile-size) * .75);
+	padding: 0 .5em;
+	background-color: var(--bg-inner);
+	height: 100vh;
+}
+
+input[type="text"], #pw {
+	box-sizing: border-box;
+	font-size: 75%;
+	color: inherit;
+	background-color: var(--bg-outer);
+	width: 100%;
+	border: 2px solid var(--bg-inner);
+	border-radius: .3em;
+	margin: .1em 0;
+	padding: 0 .5em;
+	transition: background-color .5s;
+	&:focus {
+		border: 2px solid #fff;
+		outline: none;
+	}
+	&.red {
+		background-color: #800;
+	}
+}
+
+.btn {
+	--space: .1em;
+	cursor: pointer;
+	border-radius: .3em;
+	text-transform: uppercase;
+	font-weight: bolder;
+	transition: letter-spacing .2s, text-indent .2s, background-color .2s;
+	&:hover {
+		letter-spacing: var(--space);
+		text-indent: var(--space);
+	}
+}
+
+.disabled {
+	cursor: not-allowed !important;
+	background-color: #888 !important;
+}
+
+#play {
+	background-color: #f80;
+	margin-top: 1em;
+	border: 2px solid var(--bg-inner);
+}
+
+#err {
+	font-size: 60%;
+	margin-top: 1em;
+}
+
+#host {
+	margin-top: 1em !important;
+}
+
+#game {
+	--ball-size: calc(var(--tile-size) / 4);
+	display: none;
+	background-color: var(--bg-inner);
+	height: 100%;
+	user-select: none;
+}
+
+header {
+	box-sizing: border-box;
+	height: var(--tile-size);
+	border-bottom: 2px solid #fff;
+	background-color: var(--bg-outer);
+	position: relative;
+	overflow: hidden;
+	z-index: 3;
+}
+
+#shadow {
+	position: relative;
+	z-index: 3;
+	height: var(--tile-size);
+	background: linear-gradient(var(--bg-inner) 50%, 70%, color-mix(var(--bg-inner), transparent 100%));
+}
+
+#count {
+	--x: 3.5;
+	position: absolute;
+	color: var(--ball-colour);
+	font-size: calc(var(--ball-size) * .8);
+	top: calc(var(--tile-size) * 10 - var(--ball-size) * 2);
+	left: calc(var(--tile-size) * var(--x) + var(--ball-size) / 2);
+	&.flip {
+		left: 0;
+		right: calc(var(--tile-size) * (7 - var(--x)) + var(--ball-size) / 2);
+		text-align: right;
+	}
+}
+
+footer {
+	box-sizing: border-box;
+	height: calc(var(--tile-size) * 2);
+	width: 100%;
+	position: absolute;
+	top: calc(var(--tile-size) * 10);
+	border-top: 2px solid #fff;
+	background: linear-gradient(var(--bg-inner), 70%, var(--bg-outer));
+	z-index: 3;
+	div {
+		background-color: var(--bg-outer);
+		margin-top: calc(var(--tile-size) * 2);
+		height: 50vh;
+	}
+}
+
+#level {
+	text-align: left;
+	font-size: calc(var(--tile-size) * .8);
+	transform: translateX(50%);
+	transition: transform .5s;
+	div {
+		display: inline-block;
+		transform: translateX(-50%);
+		transition: transform .5s;
+	}
+	&.retracted {
+		transform: none;
+		div {
+			transform: scale(.5) translate(-50%, -50%) translateX(.5em);
+		}
+	}
+}
+
+ticker-message {
+	position: absolute;
+	top: var(--tile-size);
+	left: 0;
+	padding: .1em .5em;
+	width: max-content;
+	min-width: calc(var(--tile-size) * 7 - 1em - 1px);
+	font-size: calc(var(--tile-size) * .3);
+	transition: top .5s;
+	&.up {
+		top: calc(var(--tile-size) / 2);
+	}
+}
+
+ap-block {
+	position: absolute;
+	top: calc(var(--tile-size) / 2);
+	margin: calc(var(--tile-size) / 12);
+	width: calc(var(--tile-size) * 5 / 6);
+	height: calc(var(--tile-size) * 5 / 6);
+	line-height: calc(var(--tile-size) * 5 / 6);
+	background-color: color-mix(in hsl, var(--a) var(--t), var(--b));
+	color: black;
+	font-size: calc(var(--tile-size) * .4);
+	z-index: 1;
+	transition: opacity .5s, transform .5s, top 1s, margin-top .2s;
+	filter: saturate(2);
+}
+
+.destroyed {
+	opacity: 0;
+	transform: scale(1.5);
+}
+
+@property --y {
+	syntax: "<number>";
+	inherits: false;
+	initial-value: 9.875;
+}
+
+ap-ball {
+	--x: 3.5;
+	position: absolute;
+	width: var(--ball-size);
+	height: var(--ball-size);
+	border-radius: 50%;
+	background-color: var(--ball-colour);
+	transform: translate(-50%, -50%);
+	left: calc(var(--tile-size) * var(--x));
+	top: calc(var(--tile-size) * var(--y));
+	&.item {
+		transition: opacity 1s, top 1s;
+		top: calc(var(--tile-size) / 2);
+		z-index: 2;
+		margin: calc(var(--tile-size) / 2);
+		box-shadow: var(--bg-inner) 0 0 calc(var(--tile-size) / 10) calc(var(--tile-size) / 10), var(--ball-colour) 0 0 calc(var(--tile-size) / 4) calc(var(--tile-size) / 8);
+	}
+	&.item-part {
+		--ball-size: calc(var(--tile-size) / 7);
+		transition: opacity 1s, top 1s, left 1s;
+		top: calc(var(--tile-size) / 2);
+		margin-top: calc(var(--tile-size) * var(--y));
+		z-index: 2;
+	}
+}
+
+.returning {
+	transition: left .5s;
+}
+
+launch-bar {
+	position: absolute;
+	top: 0;
+	left: 50%;
+	height: 100%;
+	width: 5px;
+	display: none;
+	/* background: linear-gradient(to right, color-mix(var(--ball-colour), transparent 50%), color-mix(var(--ball-colour), transparent 100%)); */
+	background: linear-gradient(to right, #fff8, #fff0);
+	transform-origin: 0 50%;
+}
+
+.modal {
+	position: absolute;
+	top: 50%;
+	left: 100%;
+	width: calc(var(--tile-size) * 5);
+	background-color: var(--bg-outer);
+	border-radius: var(--tile-size);
+	padding: 1em;
+	z-index: 5;
+	font-size: calc(var(--tile-size) / 3);
+	box-sizing: border-box;
+	transition: top 1s, opacity 1s;
+	opacity: 0;
+	height: calc(var(--tile-size) * 5);
+	&.open {
+		opacity: 1;
+		top: calc(50% - var(--tile-size) * 2.5);
+		left: var(--tile-size);
+	}
+	b {
+		font-size: 200%;
+		text-transform: uppercase;
+		margin-bottom: 1em;
+		display: block;
+	}
+	.btn {
+		margin: .3em 0;
+	}
+}
+
+#retry, #cont {
+	background-color: #00d;
+}
+
+#release, #collect {
+	background-color: #f70;
+	text-transform: none;
+}
+
+.quit {
+	background-color: red;
+}
+
+#win .quit {
+	margin-bottom: 2em;
+}
+
+#btn_c, #btn_v {
+	position: absolute;
+	top: 0;
+	right: 0;
+	width: var(--tile-size);
+	height: var(--tile-size);
+	cursor: pointer;
+	transform-origin: top right;
+	transition: transform .5s;
+}
+
+#btn_c {
+	z-index: 7;
+}
+
+.retracted ~ #btn_v {
+	transform: scale(.5);
+}
+
+
+.ff > img {
+	opacity: .5 !important;
+	transition: opacity 20s;
+}
+
+.ff > #burger {
+	display: none;
+}
+
+#btn_v > * {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+}
+
+#btn_v > img {
+	opacity: 0;
+	transform: scale(.6);
+}
+
+#burger {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-evenly;
+}
+
+#burger > div {
+	background-color: #fff;
+	width: 80%;
+	height: 8%;
+	border-radius: calc(var(--tile-size) / 25);
+}
+
+#side {
+	position: absolute;
+	top: var(--tile-size);
+	left: 100%;
+	width: 100%;
+	height: 100vh;
+	z-index: 6;
+	transition: left 1s;
+	font-size: 150%;
+	> div {
+		position: relative;
+		left: 0;
+		width: calc(var(--tile-size) * 5);
+		box-sizing: border-box;
+		border-left: 2px solid #fff;
+		background-color: var(--bg-outer);
+		height: 100%;
+		transition: left 1s;
+		.quit {
+			position: absolute;
+			top: calc(var(--tile-size) * 8);
+			width: calc(100% - 1em);
+			left: .5em;
+		}
+		>:first-child {
+			text-align: left;
+			position: absolute;
+			top: 1em;
+			width: calc(100% - 1em);
+			left: .5em;
+			b {
+				text-transform: uppercase;
+			}
+		}
+	}
+	&.out {
+		left: 0;
+		> div {
+			left: calc(var(--tile-size) * 2);
+		}
+	}
+}
+
+#dlt {
+	width: 1.6em;
+	height: 1.6em;
+	float: right;
+	filter: invert(1);
+	accent-color: #000;
+}
+
+#dlg {
+	background-color: var(--bg-inner);
+	font-size: 100%;
+}
+
+h1 {
+	position: absolute;
+	z-index: 9;
+	width: 100%;
+	height: 100%;
+	left: 0;
+	top: 0;
+	text-align: center;
+	background-color: var(--bg-inner);
+	margin: 0;
+}
+
+#pwa {
+	margin-top: 1em;
+	font-size: 80%;
+	background-color: #0a0;
+	display: none;
+}
+		</style>
+	</head>
+	<body>
+		<h1>Loading...</h1>
+		<div>
+			<div>
+				<div id=login>
+					<b>Archipelaballs</b>
+					<input id=host type=text placeholder="Address:Port" autocorrect=off autocapitalize=off spellcheck=false>
+					<input id=slot type=text placeholder="Slot Name" autocorrect=off autocapitalize=off spellcheck=false>
+					<input id=pw type=password placeholder=Password>
+					<div id=play class=btn>Play</div>
+					<div id=err>&nbsp;</div>
+					<div id=pwa class=btn>Install PWA</div>
+				</div>
+			</div>
+		</div>
+		<template><div id=game>
+			<header>
+				<div id=level><div></div></div>
+				<div id=btn_v><div id=burger><div></div><div></div><div></div></div><img src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMiAyIiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxwb2x5Z29uIGZpbGw9IiNmZmYiIHBvaW50cz0iMCAwIDEgMSAxIDAgMiAxIDEgMiAxIDEgMCAyIi8+PC9zdmc+"></div>
+				<div id=btn_c></div>
+			</header>
+			<div id=shadow></div>
+			<div id=count></div>
+			<footer><div></div></footer>
+			<div id=side><div>
+				<div>
+					<b>Death link</b><input type=checkbox id=dlt><br>
+					<input type=text placeholder=Group id=dlg autocorrect=off autocapitalize=off spellcheck=false>
+				</div>
+				<div class="quit btn">Exit</div>
+			</div></div>
+			<div class=modal id=loss>
+				<b>Death<br>linked</b>
+				<div id=retry class=btn>Retry</div>
+				<div class="quit btn">Exit</div>
+			</div>
+			<div class=modal id=win>
+				<b>Victory</b>
+				<div id=cont class="btn">Keep playing</div>
+				<div class="quit btn">Exit</div>
+				<div id=release class=btn>!release</div>
+				<div id=collect class=btn>!collect</div>
+			</div>
+		</div></template>
+		<script src=index.js type=module></script>
+	</body>
+</html>
