@@ -47,8 +47,7 @@ export class Game {
 		this.#count = this.#field.querySelector('#count');
 		this.#runTicker();
 
-		const footer = this.#field.querySelector('footer');
-		footer.addEventListener('pointerdown', event => !event.button && this.#launchResolve && (this.#launchDragStart = [event.pageX, event.pageY], pointerId = event.pointerId));
+		this.#field.querySelector('#touch').addEventListener('pointerdown', event => !event.button && this.#launchResolve && (this.#launchDragStart = [event.pageX, event.pageY], pointerId = event.pointerId));
 		pointerMove = event => this.#launchDragStart && this.#launchMove(event.pageX, event.pageY);
 		pointerUp = event => this.#launchDragStart && this.#launchRelease(event.pageX, event.pageY);
 		pointerCancel = event => this.#launchDragStart && (this.#launchMove(...this.#launchDragStart), this.#launchDragStart = null);

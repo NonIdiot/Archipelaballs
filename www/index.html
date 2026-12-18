@@ -182,6 +182,14 @@ footer {
 	}
 }
 
+#touch {
+	position: absolute;
+	width: 100%;
+	top: calc(var(--tile-size) * 9);
+	height: 100%;
+	z-index: 3;
+}
+
 #level {
 	text-align: left;
 	font-size: calc(var(--tile-size) * .8);
@@ -484,6 +492,7 @@ h1 {
 			<div id=shadow></div>
 			<div id=count></div>
 			<footer><div></div></footer>
+			<div id=touch></div>
 			<div id=side><div>
 				<div>
 					<b>Death link</b><input type=checkbox id=dlt><br>
