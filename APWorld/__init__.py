@@ -59,7 +59,7 @@ class Archipelaballs(World):
 			if i > 4:
 				self.set_rule(row, Has('ball', i - max(3, i >> 3)))
 
-		self.set_completion_rule(Has('ball', int(self.options.target_score.value * .9)))
+		self.set_completion_rule(Has('ball', int(min(self.options.target_score.value * .9, self.options.target_score.value - 5))))
 	
 	def create_items(self):
 		if not self.multiworld.precollected_items[self.player]:
