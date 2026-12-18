@@ -80,7 +80,7 @@ export class Game {
 		const dx = this.#launchDragStart[0] - x;
 		const dy = this.#launchDragStart[1] - y;
 		const mag = dx*dx + dy*dy;
-		if (mag > 99 && dy < 0) {
+		if (mag > 99 && dy / Math.abs(dx) < -2e-2) {
 			this.#launchBar.style.transform = `rotate(${Math.atan2(dy, dx)}rad) scaleX(${Math.sqrt(mag)}) perspective(1px) rotateY(9deg)`;
 			this.#launchBar.style.display = 'block';
 		} else {
