@@ -166,6 +166,42 @@ header {
 	}
 }
 
+#tutorial {
+	background-image: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1LjQzNCIgaGVpZ2h0PSI2LjcyOCIgdmlld0JveD0iMCAwIDEuNDM4IDEuNzgiPjxwYXRoIGQ9Im0uMTM3LjEzNy4zODguODA5IiBzdHlsZT0iZmlsbDpub25lO3N0cm9rZTojZmZmO3N0cm9rZS13aWR0aDouMjY0NTgzcHg7c3Ryb2tlLWxpbmVjYXA6cm91bmQ7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1vcGFjaXR5OjEiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0uMDA0IC0uMDA0KSIvPjxwYXRoIGQ9Ik0uNTQ4LjU1NmMuMDMuMDcyLjA1OS4xNDMuMTE0LjE2OFMuOC43MjcuODMyLjY5OC44NDkuNjM1LjgzMy42IiBzdHlsZT0iZmlsbDpub25lO3N0cm9rZTojZmZmO3N0cm9rZS13aWR0aDouMjY0NTgzcHg7c3Ryb2tlLWxpbmVjYXA6cm91bmQ7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1vcGFjaXR5OjEiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC4wODcgLjAzOSkiLz48cGF0aCBkPSJNLjE4NC44MzdjLjA0Ni4xMjIuMDkyLjI0NC4xMjYuMzI4cy4wNTUuMTMyLjA4NS4xOC4wNjkuMDk0LjExNy4xNWMuMDQ4LjA1Ny4xMDYuMTI0LjE4NS4xNDdzLjE3OSAwIC4yNjQtLjAzNmExIDEgMCAwIDAgLjIxNy0uMTRjLjA2My0uMDUuMTE4LS4wOTYuMTI5LS4xOTRBMSAxIDAgMCAwIDEuMjYuOTMxYTEuMyAxLjMgMCAwIDAtLjA2NC0uMTk1IiBzdHlsZT0iZmlsbDojZmZmO2ZpbGwtb3BhY2l0eToxO3N0cm9rZTojZmZmO3N0cm9rZS13aWR0aDouMjY0NTgzcHg7c3Ryb2tlLWxpbmVjYXA6cm91bmQ7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1vcGFjaXR5OjEiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0uMDA0IC0uMDA0KSIvPjwvc3ZnPgo=);
+	background-repeat: no-repeat;
+	animation: tut 4s infinite;
+	z-index: 3;
+	display: none;
+	position: absolute;
+	top: calc(var(--tile-size) * 10 - var(--ball-size));
+	left: calc(var(--tile-size) * 3.8);
+	width: var(--tile-size);
+	height: calc(var(--tile-size) * 1.5);
+	background-size: calc(var(--ball-size) * 1.62) calc(var(--ball-size) * 2);
+}
+
+@keyframes tut {
+	0% {
+		background-position: 0 0;
+		opacity: 0;
+	}
+
+	20% {
+		background-position: 0 0;
+		opacity: 1;
+	}
+
+	60% {
+		background-position: 100% 100%;
+		opacity: 1;
+	}
+
+	80%, 100% {
+		background-position: 100% 100%;
+		opacity: 0;
+	}
+}
+
 footer {
 	box-sizing: border-box;
 	height: calc(var(--tile-size) * 2);
@@ -492,6 +528,7 @@ h1 {
 			<div id=shadow></div>
 			<div id=count></div>
 			<footer><div></div></footer>
+			<div id=tutorial></div>
 			<div id=touch></div>
 			<div id=side><div>
 				<div>

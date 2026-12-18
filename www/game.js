@@ -22,6 +22,7 @@ export class Game {
 	#count;
 	#updateCount = true;
 	#level;
+	#tutorial;
 	#blocks = [];
 	#balls;
 	#launchX = 3.5;
@@ -45,6 +46,7 @@ export class Game {
 		this.#balls[0].appendChild(this.#launchBar);
 		this.#field.appendChild(this.#balls[0]);
 		this.#count = this.#field.querySelector('#count');
+		this.#tutorial = this.#field.querySelector('#tutorial');
 		this.#runTicker();
 
 		this.#field.querySelector('#touch').addEventListener('pointerdown', event => !event.button && this.#launchResolve && (this.#launchDragStart = [event.pageX, event.pageY], pointerId = event.pointerId));
@@ -73,6 +75,8 @@ export class Game {
 		document.querySelector('#side .quit').addEventListener('click', () => location.reload());
 		document.getElementById('dlt').addEventListener('change', event => this.#meta.updateDeathlink(event.target.checked ? document.getElementById('dlg').value.trim() : 0));
 		document.getElementById('dlg').addEventListener('change', event => document.getElementById('dlt').checked && this.#meta.updateDeathlink(event.target.value.trim()));
+
+		setTimeout(_ => this.#tutorial.style.display = 'block', 7e3);
 	}
 
 	#launchMove(x, y) {
@@ -82,6 +86,8 @@ export class Game {
 		if (mag > 99 && dy / Math.abs(dx) < -2e-2) {
 			this.#launchBar.style.transform = `rotate(${Math.atan2(dy, dx)}rad) scaleX(${Math.sqrt(mag)}) perspective(1px) rotateY(9deg)`;
 			this.#launchBar.style.display = 'block';
+			this.#tutorial?.remove();
+			this.#tutorial = null;
 		} else {
 			this.#launchBar.style.display = 'none';
 		}
